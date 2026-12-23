@@ -23,7 +23,9 @@ A complete, responsive online application and registration web application built
 ## Project Structure
 
 ```text
-OnlineRegistration/
+1BI24CS121-Form/
+├── Dockerfile         # PHP 8.4 Apache container configuration for Render
+├── .dockerignore      # Excludes .git and dev files from the Docker build context
 ├── index.php          # Main entry point with the 4-section registration form
 ├── process.php        # Server-side validation, sanitization, and confirmation receipt
 ├── css/
@@ -32,29 +34,30 @@ OnlineRegistration/
 │   └── script.js      # jQuery & JavaScript client-side validation and UX helpers
 ├── assets/
 │   └── logo.svg       # Vector emblem used in the portal header and favicon
-└── README.md          # Documentation, testing guide, and InfinityFree deployment steps
+└── README.md          # Documentation, testing guide, and deployment instructions
 ```
 
 ---
 
 ## Running Locally
 
-### Prerequisites
-- PHP 8.1+ (PHP 8.4 recommended)
-
-### Steps
-1. Open a terminal and navigate to the `OnlineRegistration` directory:
-   ```bash
-   cd OnlineRegistration
-   ```
-2. Start PHP's built-in development server:
+### Option 1: PHP Built-in Server
+1. Open a terminal in the repository root (`1BI24CS121-Form`):
    ```bash
    php -S localhost:8000
    ```
-3. Open your browser and visit:
-   ```text
-   http://localhost:8000
+2. Open your browser and visit `http://localhost:8000`.
+
+### Option 2: Docker (Matches Render Environment)
+1. Build the Docker image from the repository root:
+   ```bash
+   docker build -t online-registration .
    ```
+2. Run the container (defaults to port `10000`, or pass `-e PORT=8080 -p 8080:8080`):
+   ```bash
+   docker run --rm -p 10000:10000 online-registration
+   ```
+3. Open your browser and visit `http://localhost:10000`.
 
 ---
 
@@ -68,6 +71,38 @@ OnlineRegistration/
 6. **Special Characters / XSS Test**: Submit `<script>alert('xss')</script>` or `O'Connor & Sons` in Full Name or Remarks. Verify `process.php` renders the literal characters safely without executing scripts.
 7. **Print Functionality**: On the confirmation receipt page, click **Print Receipt** (`window.print()`). Verify header, footer, and action buttons are hidden in print preview while all registration sections remain crisp and readable.
 8. **Mobile Responsiveness**: Resize the browser below `768px` (or use DevTools device toolbar). Verify the 2-column grid collapses cleanly to a single column and buttons stack full-width.
+
+---
+
+## Deploying to Render
+
+This repository is configured for **Render** using the included `Dockerfile` (`php:8.4-apache`) and `.dockerignore`.
+
+### How the Docker Setup Works
+- Uses the official `php:8.4-apache` image.
+- Enables Apache `rewrite` and `headers` modules.
+- Copies the application files from the repository root into `/var/www/html` with `index.php` as the default entry point.
+- Binds Apache to `0.0.0.0` on the port provided by Render's `PORT` environment variable (defaulting to `10000`).
+
+### Step-by-Step Render Deployment Instructions
+
+1. **Push Your Repository to GitHub / GitLab**:
+   - Commit `Dockerfile`, `.dockerignore`, `README.md`, and all application files (`index.php`, `process.php`, `css/`, `js/`, `assets/`) and push to your remote repository.
+2. **Create a New Web Service on Render**:
+   - Sign in at [render.com](https://render.com/) and click **New +** → **Web Service**.
+   - Connect and select your `1BI24CS121-Form` repository.
+3. **Configure Service Settings**:
+   - **Runtime / Language**: Select **Docker** (Render will automatically detect the `Dockerfile` at the repository root).
+   - **Region**: Choose the region closest to you.
+   - **Branch**: Select your main branch (e.g., `main`).
+   - **Root Directory**: Leave blank (repository root).
+   - **Instance Type**: Select **Free** (or your preferred tier).
+   - **Environment Variables**: No custom environment variables or database are required (`PORT` is automatically injected by Render).
+4. **Deploy**:
+   - Click **Create Web Service**. Render will build the Docker image and start Apache on the assigned `PORT`.
+5. **Verify the Live Deployment**:
+   - Once the build status shows **Live**, open the generated `https://<your-service>.onrender.com` URL.
+   - Submit a test registration to verify `index.php`, client-side validation, `process.php` server-side validation, the confirmation receipt, and print functionality.
 
 ---
 
